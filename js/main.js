@@ -35,6 +35,7 @@ if (document.readyState === 'loading') {
 function bootstrap() {
   if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
     gsap.registerPlugin(ScrollTrigger);
+    ScrollTrigger.config({ ignoreMobileResize: true });
   }
   renderDynamicContent();
   initProjectDetailControls();
@@ -62,13 +63,24 @@ function renderDynamicContent() {
   var mobileEmail = document.querySelector('.mobile-menu__email');
   if (mobileEmail && content.meta) mobileEmail.textContent = content.meta.email;
 
-  // 1. About section word spans
+  // 1. About section word spans & meta stats
   const aboutText = document.querySelector('.about__text');
   if (aboutText && content.about && content.about.text) {
     const words = content.about.text.trim().split(/\s+/);
     aboutText.innerHTML = words
       .map(w => '<span class="word">' + w + '</span>')
       .join(' ');
+  }
+  const aboutMeta = document.getElementById('about-meta');
+  if (aboutMeta && content.about && Array.isArray(content.about.stats)) {
+    aboutMeta.innerHTML = content.about.stats.map(function (st) {
+      return (
+        '<div class="about__meta-item">' +
+          '<span class="about__meta-label">' + st.label + '</span>' +
+          '<span class="about__meta-value">' + st.value + '</span>' +
+        '</div>'
+      );
+    }).join('');
   }
 
   // 2. Work / Projects items
@@ -84,7 +96,10 @@ function renderDynamicContent() {
       item.innerHTML =
         '<div class="work__item-link">' +
           '<span class="work__item-number">' + num + '</span>' +
-          '<h2 class="work__item-title">' + project.title + '</h2>' +
+          '<div class="work__item-heading">' +
+            '<h2 class="work__item-title">' + project.title + '</h2>' +
+            (project.stage ? '<span class="work__item-stage">' + project.stage + '</span>' : '') +
+          '</div>' +
           '<div class="work__item-meta">' +
             '<div>' + project.subtitle + '</div>' +
             '<div>' + project.year + '</div>' +
@@ -116,36 +131,68 @@ function renderDynamicContent() {
         );
       }).join('');
 
+      var limitsHtml = Array.isArray(project.knownLimits) && project.knownLimits.length
+        ? '<details class="case-study__limits">' +
+            '<summary class="case-study__limits-summary">Known limits <span>(' + project.knownLimits.length + ')</span></summary>' +
+            '<ul class="case-study__limits-list">' +
+              project.knownLimits.map(function (lim) { return '<li>' + lim + '</li>'; }).join('') +
+            '</ul>' +
+          '</details>'
+        : '';
+
       var firstStep = project.caseStudy[0];
-      var mediaHtml = project.image
-        ? '<picture>' +
+      var mediaHtml = '';
+      if (project.image) {
+        mediaHtml =
+          '<picture>' +
             (project.imageSrcset || project.imageWebp
               ? '<source type="image/webp" srcset="' + (project.imageSrcset || project.imageWebp) + '" sizes="(max-width: 900px) 90vw, 48vw">'
               : '') +
             '<img class="case-study__stage-img" src="' + project.image + '" alt="' + project.title + ' — ' + project.subtitle + '" width="' + (project.imageWidth || 1536) + '" height="' + (project.imageHeight || 1024) + '" loading="lazy" decoding="async">' +
-          '</picture>'
-        : '';
+          '</picture>';
+      } else if (project.schematic === 'glitch-reality') {
+        mediaHtml = getGlitchRealitySchematicHtml(false);
+      }
 
       var studyEl = document.createElement('div');
       studyEl.className = 'case-study';
       studyEl.dataset.project = project.id;
       studyEl.innerHTML =
         '<div class="case-study__grid">' +
-          '<div class="case-study__narrative">' + stepsHtml + '</div>' +
+          '<div class="case-study__narrative">' + stepsHtml + limitsHtml + '</div>' +
           '<aside class="case-study__stage" aria-label="' + project.title + ' visual stage">' +
             '<div class="case-study__stage-bar">' +
-              '<span>' + project.title.toUpperCase() + ' // CASE STUDY</span>' +
+              '<span>' + project.title.toUpperCase() + (project.stage ? ' · ' + project.stage.toUpperCase() : '') + '</span>' +
               '<span class="case-study__stage-index">01 / ' + total + '</span>' +
             '</div>' +
             (mediaHtml ? '<div class="case-study__stage-media">' + mediaHtml + '</div>' : '') +
             '<div class="case-study__stage-footer">' +
               '<span class="case-study__stage-caption">' + (firstStep.metric || project.subtitle) + '</span>' +
-              '<button type="button" class="case-study__stage-btn" data-open-project="' + project.id + '">Inspect Dossier ↗</button>' +
+              '<div class="case-study__stage-actions">' +
+                (project.systemTab ? '<button type="button" class="case-study__stage-btn case-study__stage-btn--alt" data-launch-system="' + project.systemTab + '">Try Live Sim ↓</button>' : '') +
+                '<button type="button" class="case-study__stage-btn" data-open-project="' + project.id + '">Inspect Dossier ↗</button>' +
+              '</div>' +
             '</div>' +
           '</aside>' +
         '</div>';
       studiesWrap.appendChild(studyEl);
     });
+  }
+
+  // 2c. Timeline / Achievements from content.achievements
+  var timelineWrap = document.getElementById('achievements-timeline');
+  if (timelineWrap && Array.isArray(content.achievements) && content.achievements.length) {
+    timelineWrap.innerHTML = content.achievements.map(function (ach) {
+      return (
+        '<div class="timeline__item">' +
+          '<div class="timeline__dot"></div>' +
+          '<div class="timeline__year">' + ach.year + '</div>' +
+          '<h3 class="timeline__title">' + ach.title + '</h3>' +
+          '<p class="timeline__description">' + ach.description + '</p>' +
+          (ach.badge ? '<span class="timeline__badge">' + ach.badge + '</span>' : '') +
+        '</div>'
+      );
+    }).join('');
   }
 
   // 3. Navigation smooth scroll hooks
@@ -290,6 +337,7 @@ function initSite() {
   initMobileMenu();
   initSoundToggle();
   initCommandPalette();
+  initSystemsTabs();
   initHeroAnimations();
   initThreeScene();
 
@@ -726,6 +774,39 @@ function initAboutReveal() {
 }
 
 
+/* ── Helper: Schematic Visual for Glitch Reality ────────── */
+function getGlitchRealitySchematicHtml(compact) {
+  return (
+    '<div class="gr-schematic' + (compact ? ' gr-schematic--compact' : '') + '" aria-hidden="true">' +
+      '<div class="gr-schematic__row">' +
+        '<div class="gr-schematic__box">' +
+          '<span class="gr-schematic__tag">01 // CLAIMED</span>' +
+          '<span class="gr-schematic__name">RED AGENT</span>' +
+          '<span class="gr-schematic__sub">CWE-89 · SQLi L5-6</span>' +
+        '</div>' +
+        '<span class="gr-schematic__arrow">→</span>' +
+        '<div class="gr-schematic__box">' +
+          '<span class="gr-schematic__tag">02 // PROPOSED</span>' +
+          '<span class="gr-schematic__name">BLUE AGENT</span>' +
+          '<span class="gr-schematic__sub">db.raw(?, [u,p])</span>' +
+        '</div>' +
+        '<span class="gr-schematic__arrow">→</span>' +
+        '<div class="gr-schematic__box gr-schematic__box--solid">' +
+          '<span class="gr-schematic__tag">03 // CHECKED</span>' +
+          '<span class="gr-schematic__name">VERIFIER</span>' +
+          '<span class="gr-schematic__sub">6/6 SQLite Cases</span>' +
+        '</div>' +
+      '</div>' +
+      (!compact
+        ? '<div class="gr-schematic__footer">' +
+            '<span>TS / JS TARGET · ZOD · SSE · DOCKER RUNNER</span>' +
+            '<span>82 VITEST TESTS</span>' +
+          '</div>'
+        : '') +
+    '</div>'
+  );
+}
+
 /* ── Helper: Rich Project Previews for Cursor Hover ────── */
 function getProjectPreviewHtml(projectId) {
   var project = content.projects.find(function (p) { return p.id === projectId; });
@@ -747,6 +828,8 @@ function getProjectPreviewHtml(projectId) {
         (webpSrcset ? '<source type="image/webp" srcset="' + webpSrcset + '" sizes="380px">' : '') +
         '<img src="' + imgSrc + '" alt="' + imgAlt + '" class="work__preview-img" width="' + w + '" height="' + h + '" loading="lazy" decoding="async">' +
       '</picture>';
+  } else if (project.schematic === 'glitch-reality') {
+    mediaHtml = getGlitchRealitySchematicHtml(true);
   }
 
   return (
@@ -907,12 +990,18 @@ function initCaseStudies() {
     var steps = study.querySelectorAll('.case-study__step');
     var stageIndex = study.querySelector('.case-study__stage-index');
     var stageCaption = study.querySelector('.case-study__stage-caption');
-    var openBtn = study.querySelector('.case-study__stage-btn');
+    var openBtn = study.querySelector('[data-open-project]');
+    var simJumpBtn = study.querySelector('[data-launch-system]');
     var total = String(steps.length).padStart(2, '0');
 
     if (openBtn) {
       openBtn.addEventListener('click', function (e) {
         openProjectDetail(projectId, e);
+      });
+    }
+    if (simJumpBtn) {
+      simJumpBtn.addEventListener('click', function () {
+        launchSystemWorkbench(simJumpBtn.dataset.launchSystem);
       });
     }
 
@@ -989,6 +1078,17 @@ function openProjectDetail(projectId, triggerEvent) {
   _projectTriggerEl = document.activeElement;
   _modalOrigin = computeModalOrigin(triggerEvent);
 
+  const stageEl = detail.querySelector('.project-detail__stage');
+  if (stageEl) {
+    if (project.stage) {
+      stageEl.textContent = project.stage;
+      stageEl.hidden = false;
+    } else {
+      stageEl.textContent = '';
+      stageEl.hidden = true;
+    }
+  }
+
   detail.querySelector('.project-detail__title').textContent = project.title;
   detail.querySelector('.project-detail__description').textContent = project.description;
 
@@ -1004,14 +1104,41 @@ function openProjectDetail(projectId, triggerEvent) {
     if (span) span.textContent = project.linkText || 'View Project';
   }
 
-  // Handle download zip button
-  const downloadBtn = detail.querySelector('.project-detail__download');
-  if (downloadBtn) {
-    if (project.zip) {
-      downloadBtn.href = project.zip;
-      downloadBtn.style.display = 'inline-flex';
+  // Handle interactive simulation deep-link button
+  const simBtn = document.getElementById('project-detail-sim-btn');
+  if (simBtn) {
+    if (project.systemTab) {
+      simBtn.hidden = false;
+      simBtn.onclick = function () {
+        closeProjectDetail();
+        setTimeout(function () {
+          launchSystemWorkbench(project.systemTab);
+        }, reducedMotion ? 30 : 350);
+      };
     } else {
-      downloadBtn.style.display = 'none';
+      simBtn.hidden = true;
+      simBtn.onclick = null;
+    }
+  }
+
+  // Handle Known Limits disclosure
+  const limitsEl = document.getElementById('project-detail-limits');
+  if (limitsEl) {
+    if (Array.isArray(project.knownLimits) && project.knownLimits.length) {
+      limitsEl.hidden = false;
+      limitsEl.innerHTML =
+        '<details class="gr-limits">' +
+          '<summary class="gr-limits__summary">' +
+            '<span>Known limits</span>' +
+            '<span class="gr-limits__hint">Scope boundaries · Click to expand</span>' +
+          '</summary>' +
+          '<ul class="gr-limits__list">' +
+            project.knownLimits.map(function (l) { return '<li>' + l + '</li>'; }).join('') +
+          '</ul>' +
+        '</details>';
+    } else {
+      limitsEl.hidden = true;
+      limitsEl.innerHTML = '';
     }
   }
 
@@ -1032,7 +1159,8 @@ function openProjectDetail(projectId, triggerEvent) {
     } else {
       mediaContainer.style.display = 'none';
       if (sourceWebp) sourceWebp.srcset = '';
-      imgEl.src = '';
+      imgEl.removeAttribute('src');
+      imgEl.alt = '';
     }
   }
 
@@ -1172,6 +1300,70 @@ document.addEventListener('keydown', (e) => {
 });
 
 
+/* ── Systems Tab Switcher & Dual Architecture Workbench ── */
+var _activeSystemTab = 'cybersentinel';
+
+function activateSystemTab(tabId) {
+  _activeSystemTab = tabId === 'glitch-reality' ? 'glitch-reality' : 'cybersentinel';
+  var isCyber = _activeSystemTab === 'cybersentinel';
+
+  document.querySelectorAll('[data-system-tab]').forEach(function (btn) {
+    var active = btn.dataset.systemTab === _activeSystemTab;
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+
+  var cyberPanel = document.getElementById('agents-panel-cyber');
+  var glitchPanel = document.getElementById('agents-panel-glitch');
+  var cyberControls = document.getElementById('agents-cyber-controls');
+  if (cyberPanel) cyberPanel.hidden = !isCyber;
+  if (glitchPanel) glitchPanel.hidden = isCyber;
+  if (cyberControls) cyberControls.hidden = !isCyber;
+
+  if (window.agentViz) {
+    if (isCyber) {
+      window.agentViz.onResize();
+      window.agentViz.resume();
+    } else {
+      window.agentViz.pause();
+    }
+  }
+}
+
+function launchSystemWorkbench(tabId) {
+  activateSystemTab(tabId);
+  var sec = document.getElementById('agents');
+  if (sec) {
+    if (lenis) lenis.scrollTo(sec, { duration: 0.9 });
+    else sec.scrollIntoView({ behavior: 'smooth' });
+  }
+}
+
+function initSystemsTabs() {
+  var tabs = document.querySelectorAll('[data-system-tab]');
+  if (!tabs.length) return;
+
+  tabs.forEach(function (btn, idx) {
+    btn.addEventListener('click', function () {
+      activateSystemTab(btn.dataset.systemTab);
+    });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var next = tabs[(idx + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+        if (next) {
+          next.focus();
+          activateSystemTab(next.dataset.systemTab);
+        }
+      }
+    });
+  });
+
+  if (window.GlitchRealityModule && typeof window.GlitchRealityModule.init === 'function') {
+    window.GlitchRealityModule.init();
+  }
+}
+
 /* ── Agents Visualization ───────────────────────────────── */
 function initAgentsVisualization() {
   if (!window.AgentVisualization) return;
@@ -1187,9 +1379,9 @@ function initAgentsVisualization() {
         trigger: '#agents',
         start: 'top bottom',
         end: 'bottom top',
-        onEnter: () => window.agentViz.resume(),
+        onEnter: () => { if (_activeSystemTab === 'cybersentinel') window.agentViz.resume(); },
         onLeave: () => window.agentViz.pause(),
-        onEnterBack: () => window.agentViz.resume(),
+        onEnterBack: () => { if (_activeSystemTab === 'cybersentinel') window.agentViz.resume(); },
         onLeaveBack: () => window.agentViz.pause(),
       });
     }
@@ -1514,11 +1706,12 @@ function playUiClick(freq) {
 function initSoundToggle() {
   var btn = document.getElementById('nav-sound-btn');
   if (!btn) return;
+  var labelEl = btn.querySelector('.nav__util-label');
 
   btn.addEventListener('click', function () {
     _soundEnabled = !_soundEnabled;
     btn.setAttribute('aria-pressed', _soundEnabled ? 'true' : 'false');
-    btn.textContent = _soundEnabled ? 'SFX: ON' : 'SFX: OFF';
+    if (labelEl) labelEl.textContent = _soundEnabled ? 'SFX: ON' : 'SFX: OFF';
     if (_soundEnabled) playUiClick(780);
   });
 
@@ -1572,19 +1765,6 @@ function initCommandPalette() {
         });
       });
     }
-    cmds.push({
-      label: 'Initiate CyberSentinel Threat Simulation',
-      group: 'Action',
-      run: function () {
-        var sec = document.getElementById('agents');
-        if (sec) {
-          if (lenis) lenis.scrollTo(sec, { duration: 0.9 });
-          else sec.scrollIntoView();
-        }
-        var simBtn = document.getElementById('agents-sim-btn');
-        if (simBtn && !simBtn.disabled) setTimeout(function () { simBtn.click(); }, 350);
-      },
-    });
     cmds.push({
       label: 'Toggle UI Sound Effects',
       group: 'Action',
@@ -1773,7 +1953,7 @@ document.addEventListener('visibilitychange', () => {
         window.HeroScene.resume();
       }
     }
-    if (window.agentViz && typeof window.agentViz.resume === 'function') {
+    if (window.agentViz && typeof window.agentViz.resume === 'function' && _activeSystemTab === 'cybersentinel') {
       var agentsEl = document.getElementById('agents');
       if (agentsEl) {
         var r = agentsEl.getBoundingClientRect();

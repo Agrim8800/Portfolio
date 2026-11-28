@@ -67,7 +67,7 @@
       </div>
       <div class="nav__utils">
         <button type="button" class="nav__util-btn" id="nav-sound-btn" aria-pressed="false">
-          SFX: OFF<span class="sr-only"> — Toggle UI sound effects</span>
+          <span class="nav__util-label">SFX: OFF</span><span class="sr-only"> — Toggle UI sound effects</span>
         </button>
         <button type="button" class="nav__util-btn" id="nav-cmd-btn">
           ⌘K<span class="sr-only"> — Open command palette</span>
@@ -120,19 +120,8 @@
       <div class="about__text">
         <!-- Words injected by JS for scroll-scrub reveal -->
       </div>
-      <div class="about__meta">
-        <div class="about__meta-item">
-          <span class="about__meta-label">Currently</span>
-          <span class="about__meta-value">BTech CSE — Year 1</span>
-        </div>
-        <div class="about__meta-item">
-          <span class="about__meta-label">Institution</span>
-          <span class="about__meta-value">KIET</span>
-        </div>
-        <div class="about__meta-item">
-          <span class="about__meta-label">Focus</span>
-          <span class="about__meta-value">AI / Agentic Systems</span>
-        </div>
+      <div class="about__meta" id="about-meta">
+        <!-- Rendered from content.about.stats by JS -->
       </div>
     </div>
   </section>
@@ -154,43 +143,10 @@
     </div>
   </section>
 
-  <!-- ═══ MULTI-AGENT VISUALIZATION ═══ -->
-  <section class="agents section" id="agents" aria-label="Multi-agent visualization">
-    <div class="container">
-      <div class="section-label">(03) — Systems</div>
-      <div class="agents__header">
-        <h2 class="agents__title reveal-up">Multi-Agent Architecture</h2>
-        <div class="agents__controls">
-          <button type="button" class="agents__sim-btn magnetic-btn" id="agents-sim-btn">
-            Initiate Threat Simulation
-          </button>
-          <span class="agents__sim-badge">SIMULATION — Scripted 5-agent trace · Not connected to live systems</span>
-        </div>
-      </div>
-    </div>
-    <div class="agents__workspace container">
-      <div class="agents__canvas-container" id="agents-canvas" role="img" aria-label="Interactive visualization of AI agents communicating">
-      </div>
-      <div class="agents__log" id="agents-log" role="log" aria-live="polite" aria-label="Simulated multi-agent event log">
-        <div class="agents__log-header">
-          <span>CYBERSENTINEL // EVENT TRACE</span>
-          <span class="agents__log-status" id="agents-log-status">STANDBY</span>
-        </div>
-        <ol class="agents__log-list" id="agents-log-list">
-          <li class="agents__log-item agents__log-item--dim">
-            <span class="agents__log-time">+0.00s</span>
-            <span class="agents__log-msg">5-agent mesh idle. Trigger simulation to trace autonomous response.</span>
-          </li>
-        </ol>
-      </div>
-    </div>
-    <p class="agents__caption">CyberSentinel — Simulated inter-agent message passing &amp; adaptive defense</p>
-  </section>
-
   <!-- ═══ SKILLS ═══ -->
   <section class="skills section" id="skills" aria-label="Skills">
     <div class="container" style="margin-bottom: var(--space-sm);">
-      <div class="section-label">(04) — Skills</div>
+      <div class="section-label">(03) — Skills</div>
     </div>
     <div class="skills__track">
       <!-- Rendered from content.skills by JS -->
@@ -200,26 +156,10 @@
   <!-- ═══ ACHIEVEMENTS ═══ -->
   <section class="achievements section" id="achievements" aria-label="Achievements">
     <div class="container">
-      <div class="section-label">(05) — Achievements</div>
+      <div class="section-label">(04) — Achievements</div>
       <h2 class="sr-only">Achievements &amp; Timeline</h2>
-      <div class="timeline">
-        <div class="timeline__item">
-          <div class="timeline__dot"></div>
-          <div class="timeline__year">2026</div>
-          <h3 class="timeline__title">1st Runner-Up — JAI Jaypee Agentic AI Hackathon</h3>
-          <p class="timeline__description">
-            Built CyberSentinel (featuring Agent 5: Adaptive Defense), an autonomous multi-agent network intrusion detection system orchestrating five coordinated agents under a central Command Orchestrator. Won 1st Runner-Up among top regional teams.
-          </p>
-          <span class="timeline__badge">1st Runner-Up</span>
-        </div>
-        <div class="timeline__item">
-          <div class="timeline__dot"></div>
-          <div class="timeline__year">2026</div>
-          <h3 class="timeline__title">Began BTech CSE at KIET</h3>
-          <p class="timeline__description">
-            Started the journey into Computer Science Engineering, immediately diving deep into artificial intelligence and autonomous systems development.
-          </p>
-        </div>
+      <div class="timeline" id="achievements-timeline">
+        <!-- Rendered from content.achievements by JS -->
       </div>
     </div>
   </section>
@@ -227,7 +167,7 @@
   <!-- ═══ CONTACT ═══ -->
   <section class="contact section" id="contact" aria-label="Contact">
     <div class="container">
-      <div class="section-label">(06) — Contact</div>
+      <div class="section-label">(05) — Contact</div>
       <h2 class="contact__heading">
         <span class="word"><span class="word-inner">Let's</span></span>
         <span class="word"><span class="word-inner">talk.</span></span>
@@ -246,8 +186,11 @@
           <a href="https://www.linkedin.com/in/agrim-jain-381364422/" target="_blank" rel="noopener noreferrer" class="contact__link magnetic-btn" aria-label="LinkedIn">
             LinkedIn ↗
           </a>
-          <a href="https://github.com/zorobuilds/Jaypee.git" target="_blank" rel="noopener noreferrer" class="contact__link magnetic-btn" aria-label="Hackathon Repository">
-            Hackathon ↗
+          <a href="https://github.com/Agrim8800/cybersentinel" target="_blank" rel="noopener noreferrer" class="contact__link magnetic-btn" aria-label="CyberSentinel Repository">
+            CyberSentinel ↗
+          </a>
+          <a href="https://github.com/Agrim8800/glitch-reality" target="_blank" rel="noopener noreferrer" class="contact__link magnetic-btn" aria-label="Glitch Reality Repository">
+            Glitch Reality ↗
           </a>
         </div>
       </div>
@@ -264,6 +207,7 @@
     <div class="project-detail__inner">
       <div class="container">
         <div class="project-detail__header">
+          <span class="project-detail__stage" hidden></span>
           <h2 class="project-detail__title"></h2>
           <div class="project-detail__meta">
             <div class="project-detail__meta-item">
@@ -283,17 +227,18 @@
         <div class="project-detail__media" style="display: none;">
           <picture class="project-detail__picture">
             <source class="project-detail__source-webp" type="image/webp" srcset="" sizes="(max-width: 768px) 90vw, 1260px">
-            <img class="project-detail__image" src="" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+            <img class="project-detail__image" alt="" width="1536" height="1024" loading="lazy" decoding="async">
           </picture>
         </div>
         <p class="project-detail__description"></p>
+        <div class="project-detail__limits" id="project-detail-limits" hidden></div>
         <div class="project-detail__actions">
           <a href="#" class="project-detail__link project-detail__primary-link" target="_blank" rel="noopener noreferrer">
             <span>View Project</span> ↗
           </a>
-          <a href="assets/cybersentinel-nexai.zip" download="CyberSentinel-NexAI-Source.zip" class="project-detail__link project-detail__download" style="display: none;">
-            Download Source (ZIP) ↓
-          </a>
+          <button type="button" class="project-detail__link project-detail__sim-link" id="project-detail-sim-btn" hidden>
+            Open Live Simulation ↓
+          </button>
         </div>
       </div>
     </div>
@@ -338,7 +283,6 @@
   <!-- App Scripts -->
   <script defer src="script.js"></script>
   <script defer src="js/three-scene.js"></script>
-  <script defer src="js/agents.js"></script>
   <script defer src="js/main.js"></script>
 </body>
 </html>

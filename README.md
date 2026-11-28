@@ -1,83 +1,62 @@
 # The Silent Machine — Portfolio of Agrim Jain
 
-A brutalist luxury portfolio website built with vanilla HTML, CSS, and JavaScript. No frameworks, no build step — opens by double-clicking `index.html`.
+A brutalist luxury portfolio website built with vanilla HTML, CSS, and JavaScript. No frameworks, no build step — opens directly in a browser or via any static server.
 
 ![Monochrome](https://img.shields.io/badge/Design-Brutalist%20Luxury-050505?style=flat-square&labelColor=EDEDE8)
 
 ## Quick Start
 
-1. Open `index.html` in any modern browser (Chrome, Firefox, Edge, Safari)
-2. That's it — no installation, no build step, no server required
+1. Open `index.html` in any modern browser (Chrome, Firefox, Edge, Safari) or serve locally (`npx serve .`).
+2. No installation or build step required.
 
-> **Note**: An internet connection is needed on first load to fetch Google Fonts and CDN libraries (Three.js, GSAP, Lenis).
+> **Note**: Internet access is needed on first load to fetch Google Fonts and pinned CDN libraries (Three.js r160, GSAP 3.12.5, Lenis 1.1.13).
 
 ## Editing Content
 
-All site content lives in a single `content` object in `script.js` (and `js/main.js`). Open `script.js` and edit:
+All site content lives in a single `window.content` object in `script.js`:
 
 ```javascript
-const content = {
+window.content = {
   meta: { name: '...', tagline: '...', email: '...' },
+  nav: [ { label: '...', href: '...' } ],
   about: { text: '...', stats: [...] },
-  projects: [ { title: '...', description: '...', link: '...' }, ... ],
-  skills: ['Python', 'JavaScript', ...],
+  projects: [ { id: '...', title: '...', stage: '...', description: '...', link: '...', caseStudy: [...] } ],
+  skills: ['Python', 'TypeScript', ...],
   achievements: [ { year: '2026', title: '...', description: '...' } ],
-  links: { github: '...', linkedin: '...' },
+  links: { github: '...', linkedin: '...', hackathon: '...', glitchReality: '...' },
 };
 ```
-
-The HTML structure in `index.html` also contains some static content (achievements, skills marquee) that can be edited directly.
 
 ## File Structure
 
 ```
 portfolio/
 ├── index.html              # Main page — semantic HTML5
-├── script.js               # Clean content object for rapid editing
+├── script.js               # Single source of truth for all content
 ├── README.md               # Documentation & setup guide
+├── assets/                 # Responsive WebP + fallback media
 ├── css/
-│   └── style.css           # Design system, layout, animations
-│                            # (custom properties, fluid type, 12-col grid)
+│   └── style.css           # Design tokens, brutalist layout, transitions
 └── js/
-    ├── main.js             # Site controller — preloader, cursor, scroll
-    │                        # animations, Lenis, GSAP ScrollTrigger
+    ├── main.js             # Controller — preloader, Lenis, GSAP, cursor, modal, Cmd+K
     ├── three-scene.js      # Three.js chrome sculpture (hero section)
-    └── agents.js           # Canvas-based multi-agent visualization
+    ├── agents.js           # Canvas 2D CyberSentinel 5-agent mesh simulation
+    └── glitch-reality.js   # Glitch Reality Red/Blue audit & SQLi contract duel
 ```
 
-## Design System
+## Featured Systems
 
-| Token | Value | Usage |
-|-------|-------|-------|
-| `--c-black` | `#050505` | Page background |
-| `--c-off-white` | `#EDEDE8` | Primary text |
-| `--c-grey-dark` | `#333333` | Borders, muted elements |
-| `--c-silver` | `#888888` | Hover states, accents |
-| `--f-display` | Space Grotesk | Headings |
-| `--f-body` | Inter | Body text |
-| `--f-mono` | JetBrains Mono | Labels, code |
-
-## Libraries (CDN)
-
-- **Three.js** r160 — 3D chrome sculpture
-- **GSAP** 3.12 + ScrollTrigger — Scroll-driven animations
-- **Lenis** 1.1 — Smooth scrolling
+- **CyberSentinel** ([Agrim8800/cybersentinel](https://github.com/Agrim8800/cybersentinel)) — Multi-agent intrusion detection & adaptive defense achieving 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows (International Agentic AI Hackathon 2026 Track 1 1st Runner-Up), paired with a simulated 5-agent canvas and event log.
+- **Glitch Reality** ([Agrim8800/glitch-reality](https://github.com/Agrim8800/glitch-reality)) — Red/Blue TypeScript/JavaScript code audit with checkable patches keeping CLAIMED (Red agent), PROPOSED (Blue agent), and CHECKED (Independent verifier) visibly separate, plus an interactive SQLite SQLi contract duel and collapsed Known Limits disclosure.
 
 ## Features
 
-- Preloader with counter and cinematic clip-path reveal
-- Three.js liquid-metal 3D sculpture with studio lighting & PMREM environment
-- Featured project: **CyberSentinel** by NexAI (Multi-Agent Intrusion Detection & Adaptive Defense, 1st Runner-Up at JAI Jaypee Hackathon) with interface screenshot & architectural schematics
-- Scroll-scrubbed word reveal (about section)
-- Custom cursor with project hover state
-- Interactive multi-agent constellation visualization (Canvas 2D) simulating CyberSentinel's 5-agent mesh (A1 Threat Detect, A2 Anomaly, Orchestrator, A3 Fusion, A5 Adaptive Defense)
-- Infinite skills marquee
-- Magnetic button effects
-- Film grain overlay
-- Local time clock
-- Fully responsive (mobile/tablet/desktop)
-- Respects `prefers-reduced-motion`
-- 60fps animations (transform/opacity only)
+- Preloader tied to real font, hero Three.js canvas, and image milestones
+- Three.js liquid-metal 3D sculpture with cursor-reactive light and scroll-linked morph
+- Pinned case-study narratives, hover preview cards, and focus-trapped project dossier modal
+- Tabbed Interactive Systems workbench (CyberSentinel 5-agent simulation + Glitch Reality Red/Blue audit & SQLi duel with module-confined, flash-safe chromatic event bursts)
+- Velocity-reactive skills marquee, Cmd/Ctrl+K command palette, opt-in Web Audio UI clicks
+- Fully responsive (360px to 4K), keyboard operable, `prefers-reduced-motion` compliant
 
 ## Browser Support
 

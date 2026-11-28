@@ -130,6 +130,9 @@
     this.isMobile         = false;
     this.reducedMotion    = false;
     this.animateVertices  = true;
+    this.baseCamZ         = 4.5;
+    this._lastW           = 0;
+    this._lastH           = 0;
   }
 
   /* ------------------------------------------------------------------ */
@@ -184,9 +187,14 @@
     // No background — alpha: true handles transparency
 
     /* ---- camera ---------------------------------------------------- */
-    var aspect = this.container.clientWidth / this.container.clientHeight;
+    var cw = this.container.clientWidth || window.innerWidth;
+    var ch = this.container.clientHeight || window.innerHeight;
+    this._lastW = cw;
+    this._lastH = ch;
+    var aspect = cw / ch;
+    this.baseCamZ = aspect < 1 ? Math.min(7.8, 4.5 / Math.max(aspect, 0.56)) : 4.5;
     this.camera = new THREE.PerspectiveCamera(40, aspect, 0.1, 100);
-    this.camera.position.set(0, 0, 4.5);
+    this.camera.position.set(0, 0, this.baseCamZ);
 
     /* ---- environment map (PMREM studio) ----------------------------- */
     var envMap = this._generateStudioEnvMap();
@@ -470,7 +478,7 @@
         self.mesh.scale.set(sx, sy, sz);
         self.mesh.position.y = -p * 0.35;
         if (self.camera) {
-          self.camera.position.z = 4.5 + p * 0.8;
+          self.camera.position.z = self.baseCamZ + p * 0.8;
         }
       } else if (self.mesh) {
         self.mesh.rotation.x = -self.mouseCurrent.y * MOUSE_TILT_MAX * 0.4;
@@ -494,16 +502,23 @@
   HeroScene.prototype.onResize = function () {
     if (!this.container || !this.renderer || !this.camera) return;
 
-    var w = this.container.clientWidth;
-    var h = this.container.clientHeight;
+    var w = this.container.clientWidth || window.innerWidth;
+    var h = this.container.clientHeight || window.innerHeight;
+    var wasMobile = this.isMobile;
+    this.isMobile = window.innerWidth < MOBILE_BREAKPOINT;
+    if (this.isMobile && Math.abs(w - this._lastW) < 2 && Math.abs(h - this._lastH) < 140) {
+      return;
+    }
+    this._lastW = w;
+    this._lastH = h;
 
-    this.camera.aspect = w / h;
+    var aspect = w / h;
+    this.baseCamZ = aspect < 1 ? Math.min(7.8, 4.5 / Math.max(aspect, 0.56)) : 4.5;
+    this.camera.aspect = aspect;
+    this.camera.position.z = this.baseCamZ + this.scrollProgress * 0.8;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
 
-    // Re-evaluate mobile flag (in case of orientation change)
-    var wasMobile = this.isMobile;
-    this.isMobile = window.innerWidth < MOBILE_BREAKPOINT;
     this.animateVertices = !this.isMobile && !this.reducedMotion;
 
     // If crossing the mobile threshold, rebuild geometry at appropriate detail

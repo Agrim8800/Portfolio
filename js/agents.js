@@ -196,13 +196,13 @@
     this._resize();
   };
 
-  // ─── CyberSentinel Agent Nodes & Roles (from NexAI architecture) ──
+  // ─── CyberSentinel Agent Nodes & Roles ───────────────────────────
   var AGENT_METADATA = [
     { label: 'A1: THREAT DETECT', role: 'Threat Detection' },
     { label: 'A2: ANOMALY DETECT', role: 'Anomaly Detection' },
     { label: 'ORCHESTRATOR',       role: 'Command Orchestrator' },
     { label: 'A3: EVIDENCE FUSION', role: 'Evidence Fusion' },
-    { label: 'A5: ADAPTIVE DEFENSE', role: 'Adaptive Defense (Agrim)' }
+    { label: 'A5: ADAPTIVE DEFENSE', role: 'Adaptive Defense' }
   ];
 
   // ─── Resolve node layout to pixels ───────────────────────────────
