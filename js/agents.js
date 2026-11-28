@@ -14,9 +14,10 @@
     nodeBorder: '#EDEDE8',
     line:       '#333333',
     lineHover:  '#666666',
+    lineActive: '#EDEDE8',
     messageDot: '#EDEDE8',
-    label:      '#666666',
-    labelHover: '#999999'
+    label:      '#848484',
+    labelHover: '#EDEDE8'
   };
 
   // ─── Layout: positions as fractions of canvas width/height ───────
@@ -100,6 +101,12 @@
     // Reduced-motion preference
     this.reducedMotion = false;
 
+    // Simulation state
+    this.nodePulses    = [0, 0, 0, 0, 0];
+    this.activeNodeIdx = -1;
+    this.activeEdge    = null;
+    this._simTimers    = [];
+
     // Bound handlers for cleanup
     this._boundResize    = null;
     this._boundMouseMove = null;
@@ -129,7 +136,7 @@
     }
 
     this.ctx = this.canvas.getContext('2d');
-    this.dpr = window.devicePixelRatio || 1;
+    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
 
     // Initial sizing
     this._resize();
@@ -241,6 +248,7 @@
   // ─── Destroy ─────────────────────────────────────────────────────
   AgentVisualization.prototype.destroy = function () {
     this.destroyed = true;
+    this.clearSimulationState();
     this.pause();
 
     if (this._boundResize) {
@@ -260,6 +268,36 @@
 
     this.messages = [];
     this.nodes    = [];
+  };
+
+  // ─── Simulation Helpers ──────────────────────────────────────────
+  AgentVisualization.prototype.pulseNode = function (idx, edge) {
+    if (idx >= 0 && idx < this.nodePulses.length) {
+      this.activeNodeIdx = idx;
+      this.nodePulses[idx] = 1.0;
+    }
+    this.activeEdge = edge || null;
+    if (edge && !this.reducedMotion) {
+      this.messages.push({
+        fromIdx:   edge[0],
+        toIdx:     edge[1],
+        startTime: performance.now(),
+        duration:  850,
+        priority:  true
+      });
+    }
+    if (this.paused || this.reducedMotion) {
+      this._draw(performance.now());
+    }
+  };
+
+  AgentVisualization.prototype.clearSimulationState = function () {
+    for (var i = 0; i < this._simTimers.length; i++) {
+      clearTimeout(this._simTimers[i]);
+    }
+    this._simTimers = [];
+    this.activeNodeIdx = -1;
+    this.activeEdge = null;
   };
 
   // ─── Random spawn delay ──────────────────────────────────────────
@@ -331,6 +369,15 @@
       this.nextSpawnIn = this._randomSpawnDelay();
     }
 
+    // — Decay node simulation pulses ─────────────────────────────
+    for (var p = 0; p < this.nodePulses.length; p++) {
+      if (this.nodePulses[p] > 0.005) {
+        this.nodePulses[p] *= 0.94;
+      } else {
+        this.nodePulses[p] = 0;
+      }
+    }
+
     // — Prune completed messages ────────────────────────────────
     this.messages = this.messages.filter(function (m) {
       return (now - m.startTime) < m.duration;
@@ -361,14 +408,17 @@
       var nA   = this.nodes[conn[0]];
       var nB   = this.nodes[conn[1]];
 
-      // Brighten if either endpoint is hovered
+      // Brighten if either endpoint is hovered or active simulation edge
+      var isSimEdge = this.activeEdge &&
+        ((this.activeEdge[0] === conn[0] && this.activeEdge[1] === conn[1]) ||
+         (this.activeEdge[1] === conn[0] && this.activeEdge[0] === conn[1]));
       var hover = nA.hovered || nB.hovered;
 
       ctx.beginPath();
       ctx.moveTo(nA.x, nA.y);
       ctx.lineTo(nB.x, nB.y);
-      ctx.strokeStyle = hover ? COLORS.lineHover : COLORS.line;
-      ctx.lineWidth   = hover ? 0.8 : CONN_LINE_WIDTH;
+      ctx.strokeStyle = isSimEdge ? COLORS.lineActive : (hover ? COLORS.lineHover : COLORS.line);
+      ctx.lineWidth   = isSimEdge ? 1.4 : (hover ? 0.8 : CONN_LINE_WIDTH);
       ctx.stroke();
     }
 
@@ -424,12 +474,26 @@
       var sq = 2;
       ctx.strokeRect(node.x - sq, node.y - sq, sq * 2, sq * 2);
 
+      // Simulation pulse reticle
+      var pulse = this.nodePulses[n] || 0;
+      var isActive = (n === this.activeNodeIdx);
+      if (pulse > 0.02 || isActive) {
+        var rSize = 10 + (1 - pulse) * 18;
+        ctx.save();
+        ctx.strokeStyle = COLORS.node;
+        ctx.lineWidth = isActive ? 1.2 : 0.8;
+        ctx.globalAlpha = isActive ? Math.max(0.45, pulse) : pulse;
+        ctx.strokeRect(node.x - rSize, node.y - rSize, rSize * 2, rSize * 2);
+        ctx.restore();
+      }
+
       // ── 4. Labels ─────────────────────────────────────────────
       ctx.font      = LABEL_FONT;
-      ctx.fillStyle = node.hovered ? COLORS.labelHover : COLORS.label;
-      ctx.textAlign = 'left';
+      ctx.fillStyle = (node.hovered || isActive) ? COLORS.labelHover : COLORS.label;
+      var flipLeft  = node.x > this.width * 0.62;
+      ctx.textAlign = flipLeft ? 'right' : 'left';
       ctx.textBaseline = 'middle';
-      ctx.fillText(node.label, node.x + LABEL_OFFSET_X, node.y + LABEL_OFFSET_Y);
+      ctx.fillText(node.label, node.x + (flipLeft ? -LABEL_OFFSET_X : LABEL_OFFSET_X), node.y + LABEL_OFFSET_Y);
     }
   };
 

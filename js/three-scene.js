@@ -22,8 +22,8 @@
   /*  Constants                                                         */
   /* ------------------------------------------------------------------ */
 
-  var GEO_DETAIL_DESKTOP = 35;          // icosahedron detail on desktop
-  var GEO_DETAIL_MOBILE  = 15;          // reduced for mobile
+  var GEO_DETAIL_DESKTOP = 16;          // icosahedron detail on desktop
+  var GEO_DETAIL_MOBILE  = 10;          // reduced for mobile
   var MOBILE_BREAKPOINT  = 768;         // px
 
   var DISPLACEMENT_AMP   = 0.18;        // base noise displacement amplitude
@@ -116,6 +116,11 @@
     this.clock        = typeof THREE !== 'undefined' ? new THREE.Clock() : null;
     this.rafId        = null;
     this.running      = false;
+    this.autoRotY     = 0;
+    this.scrollProgress = 0;
+
+    // Cursor-reactive light
+    this.cursorLight  = null;
 
     // Mouse target & current (for lerped tilt)
     this.mouseTarget  = typeof THREE !== 'undefined' ? new THREE.Vector2(0, 0) : { x: 0, y: 0, set: function(x,y){ this.x=x; this.y=y; } };
@@ -162,7 +167,7 @@
       antialias: true,
       powerPreference: 'high-performance'
     });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, this.isMobile ? 1 : 2));
     this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.2;
@@ -187,16 +192,20 @@
     var envMap = this._generateStudioEnvMap();
 
     /* ---- material -------------------------------------------------- */
-    this.material = new THREE.MeshPhysicalMaterial({
-      color:               new THREE.Color(0x888888),
-      metalness:           1.0,
-      roughness:           0.08,
-      clearcoat:           1.0,
-      clearcoatRoughness:  0.1,
-      envMap:              envMap,
-      envMapIntensity:     1.8,
-      reflectivity:        1.0
-    });
+    var MatClass = this.isMobile ? THREE.MeshStandardMaterial : THREE.MeshPhysicalMaterial;
+    var matOpts = {
+      color:           new THREE.Color(0x888888),
+      metalness:       1.0,
+      roughness:       0.08,
+      envMap:          envMap,
+      envMapIntensity: 1.8
+    };
+    if (!this.isMobile) {
+      matOpts.clearcoat = 1.0;
+      matOpts.clearcoatRoughness = 0.1;
+      matOpts.reflectivity = 1.0;
+    }
+    this.material = new MatClass(matOpts);
 
     /* ---- geometry & displacement ----------------------------------- */
     var detail = this.isMobile ? GEO_DETAIL_MOBILE : GEO_DETAIL_DESKTOP;
@@ -219,6 +228,9 @@
     };
     window.addEventListener('resize', this._boundResize);
     window.addEventListener('mousemove', this._boundMouse);
+
+    // Paint initial frame immediately
+    this.renderer.render(this.scene, this.camera);
   };
 
   /* ------------------------------------------------------------------ */
@@ -368,6 +380,13 @@
     var bottom = new THREE.DirectionalLight(0x333333, 0.3);
     bottom.position.set(0, -3, 1);
     this.scene.add(bottom);
+
+    // Cursor-reactive point light (desktop only — mobile has no hover cursor)
+    if (!this.isMobile) {
+      this.cursorLight = new THREE.PointLight(0xf5f5f0, 2.4, 10, 1.5);
+      this.cursorLight.position.set(0, 0, 2.8);
+      this.scene.add(this.cursorLight);
+    }
   };
 
   /* ------------------------------------------------------------------ */
@@ -389,14 +408,14 @@
       var by = base[i3 + 1];
       var bz = base[i3 + 2];
 
-      // Time-varying sinusoidal displacement along original normal
-      // Use a combination of frequencies keyed to vertex position for organic feel
+      // Time-varying sinusoidal displacement along original normal + scroll morph
       var wave = Math.sin(bx * 3.0 + t * 1.1)
                + Math.sin(by * 4.0 - t * 0.9)
                + Math.sin(bz * 2.5 + t * 1.3);
       wave *= (1.0 / 3.0); // normalise to roughly -1..1
 
-      var disp = wave * UNDULATION_AMP;
+      var scrollMorph = this.scrollProgress * 0.14 * Math.sin(by * 3.5 + t);
+      var disp = wave * UNDULATION_AMP * (1 + this.scrollProgress * 1.6) + scrollMorph;
 
       pos.array[i3]     = bx + norms[i3]     * disp;
       pos.array[i3 + 1] = by + norms[i3 + 1] * disp;
@@ -422,20 +441,40 @@
 
       var delta   = self.clock.getDelta();
       var elapsed = self.clock.getElapsedTime();
-
-      /* Auto-rotation */
-      if (!self.reducedMotion && self.mesh) {
-        self.mesh.rotation.y += AUTO_ROTATE_SPEED * delta;
-      }
+      var p       = self.scrollProgress;
 
       /* Smooth mouse tilt */
       self.mouseCurrent.x += (self.mouseTarget.x - self.mouseCurrent.x) * LERP_FACTOR;
       self.mouseCurrent.y += (self.mouseTarget.y - self.mouseCurrent.y) * LERP_FACTOR;
 
-      if (self.mesh) {
-        self.mesh.rotation.x = -self.mouseCurrent.y * MOUSE_TILT_MAX;
-        // Preserve accumulated Y rotation; only add mouse offset as a small delta
+      /* Cursor-reactive lighting */
+      if (self.cursorLight) {
+        self.cursorLight.position.set(
+          self.mouseCurrent.x * 2.8,
+          self.mouseCurrent.y * 2.2,
+          2.8 - p * 0.8
+        );
+        self.cursorLight.intensity = 2.4 + Math.hypot(self.mouseCurrent.x, self.mouseCurrent.y) * 1.1;
+      }
+
+      /* Auto-rotation + scroll-linked rotation & morph compression */
+      if (!self.reducedMotion && self.mesh) {
+        self.autoRotY += AUTO_ROTATE_SPEED * delta;
+        self.mesh.rotation.y = self.autoRotY + p * Math.PI * 0.75;
+        self.mesh.rotation.x = -self.mouseCurrent.y * MOUSE_TILT_MAX + p * 0.35;
         self.mesh.rotation.z = self.mouseCurrent.x * MOUSE_TILT_MAX * 0.5;
+
+        var sx = 1 + p * 0.22;
+        var sy = 1 - p * 0.36;
+        var sz = 1 + p * 0.22;
+        self.mesh.scale.set(sx, sy, sz);
+        self.mesh.position.y = -p * 0.35;
+        if (self.camera) {
+          self.camera.position.z = 4.5 + p * 0.8;
+        }
+      } else if (self.mesh) {
+        self.mesh.rotation.x = -self.mouseCurrent.y * MOUSE_TILT_MAX * 0.4;
+        self.mesh.rotation.z = self.mouseCurrent.x * MOUSE_TILT_MAX * 0.2;
       }
 
       /* Vertex animation */
@@ -483,6 +522,10 @@
 
   HeroScene.prototype.onMouseMove = function (x, y) {
     this.mouseTarget.set(x, y);
+  };
+
+  HeroScene.prototype.setScrollProgress = function (progress) {
+    this.scrollProgress = Math.max(0, Math.min(1, progress));
   };
 
   /* ------------------------------------------------------------------ */

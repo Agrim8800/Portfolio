@@ -3,16 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Agrim Jain — Portfolio</title>
-  <meta name="description" content="Agrim Jain — AI and Agentic Systems Builder. BTech CSE at KIET.">
+  <title>Agrim Jain — AI & Agentic Systems Builder</title>
+  <meta name="description" content="Agrim Jain — AI and Agentic Systems Builder. First-year BTech CSE at KIET. Building multi-agent architectures that think, collaborate, and act autonomously.">
   <meta name="theme-color" content="#050505">
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://agrimjain.dev/">
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Agrim Jain — AI & Agentic Systems Builder">
+  <meta property="og:description" content="Building multi-agent architectures that think, collaborate, and act autonomously.">
+  <meta property="og:image" content="https://agrimjain.dev/assets/command-centre.png">
+  <meta property="og:url" content="https://agrimjain.dev/">
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Agrim Jain — AI & Agentic Systems Builder">
+  <meta name="twitter:description" content="Building multi-agent architectures that think, collaborate, and act autonomously.">
+  <meta name="twitter:image" content="https://agrimjain.dev/assets/command-centre.png">
+
+  <!-- Favicon (SVG monogram) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23050505'/><text x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23EDEDE8' font-family='monospace' font-size='14' font-weight='bold'>AJ</text></svg>" type="image/svg+xml">
 
   <!-- Preconnect for performance -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-  <!-- Google Fonts -->
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- Google Fonts (non-render-blocking) -->
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet"></noscript>
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="css/style.css">
@@ -40,14 +60,40 @@
 
   <!-- ═══ NAVIGATION ═══ -->
   <nav class="nav" role="navigation" aria-label="Main navigation">
-    <a href="#" class="nav__logo" aria-label="Agrim Jain — Home">AJ</a>
-    <div class="nav__links">
-      <a href="#about" class="nav__link">About</a>
-      <a href="#work" class="nav__link">Work</a>
-      <a href="#skills" class="nav__link">Skills</a>
-      <a href="#contact" class="nav__link">Contact</a>
+    <a href="#" class="nav__logo">AJ<span class="sr-only"> — Agrim Jain Home</span></a>
+    <div class="nav__right">
+      <div class="nav__links" id="nav-links">
+        <!-- Rendered from content.nav by JS -->
+      </div>
+      <div class="nav__utils">
+        <button type="button" class="nav__util-btn" id="nav-sound-btn" aria-pressed="false">
+          SFX: OFF<span class="sr-only"> — Toggle UI sound effects</span>
+        </button>
+        <button type="button" class="nav__util-btn" id="nav-cmd-btn">
+          ⌘K<span class="sr-only"> — Open command palette</span>
+        </button>
+      </div>
+      <button class="nav__burger" id="nav-burger" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+        <span class="nav__burger-line"></span>
+        <span class="nav__burger-line"></span>
+      </button>
     </div>
   </nav>
+
+  <!-- ═══ MOBILE MENU ═══ -->
+  <div class="mobile-menu" id="mobile-menu" role="dialog" aria-label="Navigation menu" aria-modal="true" hidden>
+    <div class="mobile-menu__inner">
+      <nav class="mobile-menu__nav" id="mobile-menu-nav" aria-label="Mobile navigation">
+        <!-- Rendered from content.nav by JS -->
+      </nav>
+      <div class="mobile-menu__footer">
+        <span class="mobile-menu__email"></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MAIN CONTENT ═══ -->
+  <main id="main-content">
 
   <!-- ═══ HERO ═══ -->
   <section class="hero section" id="hero" aria-label="Hero">
@@ -71,7 +117,7 @@
   <section class="about section" id="about" aria-label="About">
     <div class="container">
       <div class="section-label">(01) — About</div>
-      <div class="about__text" aria-label="About description">
+      <div class="about__text">
         <!-- Words injected by JS for scroll-scrub reveal -->
       </div>
       <div class="about__meta">
@@ -98,6 +144,9 @@
       <div class="work__list" role="list">
         <!-- Project items injected by JS -->
       </div>
+      <div class="work__studies" id="work-studies">
+        <!-- Pinned case-study narratives injected from content.projects by JS -->
+      </div>
     </div>
     <!-- Floating preview -->
     <div class="work__preview" aria-hidden="true">
@@ -105,55 +154,37 @@
     </div>
   </section>
 
-  <!-- ═══ PROJECT DETAIL OVERLAY ═══ -->
-  <div class="project-detail" role="dialog" aria-label="Project details" aria-modal="true" data-lenis-prevent tabindex="-1">
-    <button class="project-detail__close" onclick="closeProjectDetail()" aria-label="Close project detail">
-      Close ✕
-    </button>
-    <div class="project-detail__inner">
-      <div class="container">
-        <div class="project-detail__header">
-          <h2 class="project-detail__title"></h2>
-          <div class="project-detail__meta">
-            <div class="project-detail__meta-item">
-              <span class="project-detail__meta-label">Year</span>
-              <span class="project-detail__meta-value"></span>
-            </div>
-            <div class="project-detail__meta-item">
-              <span class="project-detail__meta-label">Category</span>
-              <span class="project-detail__meta-value"></span>
-            </div>
-            <div class="project-detail__meta-item">
-              <span class="project-detail__meta-label">Stack</span>
-              <span class="project-detail__meta-value"></span>
-            </div>
-          </div>
-        </div>
-        <div class="project-detail__media" style="display: none;">
-          <img class="project-detail__image" src="" alt="">
-        </div>
-        <p class="project-detail__description"></p>
-        <div class="project-detail__actions">
-          <a href="#" class="project-detail__link project-detail__primary-link" target="_blank" rel="noopener noreferrer">
-            <span>View Project</span> ↗
-          </a>
-          <a href="assets/cybersentinel-nexai.zip" download="CyberSentinel-NexAI-Source.zip" class="project-detail__link project-detail__download" style="display: none;">
-            Download Source (ZIP) ↓
-          </a>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ═══ MULTI-AGENT VISUALIZATION ═══ -->
   <section class="agents section" id="agents" aria-label="Multi-agent visualization">
     <div class="container">
       <div class="section-label">(03) — Systems</div>
-      <h2 class="agents__title reveal-up">Multi-Agent Architecture</h2>
+      <div class="agents__header">
+        <h2 class="agents__title reveal-up">Multi-Agent Architecture</h2>
+        <div class="agents__controls">
+          <button type="button" class="agents__sim-btn magnetic-btn" id="agents-sim-btn">
+            Initiate Threat Simulation
+          </button>
+          <span class="agents__sim-badge">SIMULATION — Scripted 5-agent trace · Not connected to live systems</span>
+        </div>
+      </div>
     </div>
-    <div class="agents__canvas-container" id="agents-canvas" aria-label="Interactive visualization of AI agents communicating">
+    <div class="agents__workspace container">
+      <div class="agents__canvas-container" id="agents-canvas" role="img" aria-label="Interactive visualization of AI agents communicating">
+      </div>
+      <div class="agents__log" id="agents-log" role="log" aria-live="polite" aria-label="Simulated multi-agent event log">
+        <div class="agents__log-header">
+          <span>CYBERSENTINEL // EVENT TRACE</span>
+          <span class="agents__log-status" id="agents-log-status">STANDBY</span>
+        </div>
+        <ol class="agents__log-list" id="agents-log-list">
+          <li class="agents__log-item agents__log-item--dim">
+            <span class="agents__log-time">+0.00s</span>
+            <span class="agents__log-msg">5-agent mesh idle. Trigger simulation to trace autonomous response.</span>
+          </li>
+        </ol>
+      </div>
     </div>
-    <p class="agents__caption">CyberSentinel — Real-time inter-agent message passing &amp; adaptive defense</p>
+    <p class="agents__caption">CyberSentinel — Simulated inter-agent message passing &amp; adaptive defense</p>
   </section>
 
   <!-- ═══ SKILLS ═══ -->
@@ -162,56 +193,7 @@
       <div class="section-label">(04) — Skills</div>
     </div>
     <div class="skills__track">
-      <!-- Duplicated for seamless loop -->
-      <span class="skills__item">Python</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">JavaScript</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">AI/ML</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">LangChain</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Multi-Agent Systems</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">LLM Engineering</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Prompt Design</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Systems Architecture</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Node.js</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Git</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Problem Solving</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">C++</span>
-      <span class="skills__separator">·</span>
-      <!-- Duplicate set for seamless loop -->
-      <span class="skills__item">Python</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">JavaScript</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">AI/ML</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">LangChain</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Multi-Agent Systems</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">LLM Engineering</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Prompt Design</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Systems Architecture</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Node.js</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Git</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">Problem Solving</span>
-      <span class="skills__separator">·</span>
-      <span class="skills__item">C++</span>
-      <span class="skills__separator">·</span>
+      <!-- Rendered from content.skills by JS -->
     </div>
   </section>
 
@@ -219,6 +201,7 @@
   <section class="achievements section" id="achievements" aria-label="Achievements">
     <div class="container">
       <div class="section-label">(05) — Achievements</div>
+      <h2 class="sr-only">Achievements &amp; Timeline</h2>
       <div class="timeline">
         <div class="timeline__item">
           <div class="timeline__dot"></div>
@@ -271,6 +254,70 @@
     </div>
   </section>
 
+  </main>
+
+  <!-- ═══ PROJECT DETAIL OVERLAY ═══ -->
+  <div class="project-detail" role="dialog" aria-label="Project details" aria-modal="true" data-lenis-prevent tabindex="-1" hidden>
+    <button class="project-detail__close" id="project-detail-close" aria-label="Close project detail">
+      Close ✕
+    </button>
+    <div class="project-detail__inner">
+      <div class="container">
+        <div class="project-detail__header">
+          <h2 class="project-detail__title"></h2>
+          <div class="project-detail__meta">
+            <div class="project-detail__meta-item">
+              <span class="project-detail__meta-label">Year</span>
+              <span class="project-detail__meta-value"></span>
+            </div>
+            <div class="project-detail__meta-item">
+              <span class="project-detail__meta-label">Category</span>
+              <span class="project-detail__meta-value"></span>
+            </div>
+            <div class="project-detail__meta-item">
+              <span class="project-detail__meta-label">Stack</span>
+              <span class="project-detail__meta-value"></span>
+            </div>
+          </div>
+        </div>
+        <div class="project-detail__media" style="display: none;">
+          <picture class="project-detail__picture">
+            <source class="project-detail__source-webp" type="image/webp" srcset="" sizes="(max-width: 768px) 90vw, 1260px">
+            <img class="project-detail__image" src="" alt="" width="1536" height="1024" loading="lazy" decoding="async">
+          </picture>
+        </div>
+        <p class="project-detail__description"></p>
+        <div class="project-detail__actions">
+          <a href="#" class="project-detail__link project-detail__primary-link" target="_blank" rel="noopener noreferrer">
+            <span>View Project</span> ↗
+          </a>
+          <a href="assets/cybersentinel-nexai.zip" download="CyberSentinel-NexAI-Source.zip" class="project-detail__link project-detail__download" style="display: none;">
+            Download Source (ZIP) ↓
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ COMMAND PALETTE ═══ -->
+  <div class="cmd-palette" id="cmd-palette" role="dialog" aria-label="Command palette" aria-modal="true" hidden>
+    <div class="cmd-palette__backdrop" id="cmd-palette-backdrop"></div>
+    <div class="cmd-palette__panel">
+      <div class="cmd-palette__input-wrap">
+        <span class="cmd-palette__prompt" aria-hidden="true">&gt;_</span>
+        <input type="text" class="cmd-palette__input" id="cmd-palette-input" placeholder="Jump to section, project, or action..." aria-label="Search commands" autocomplete="off">
+        <button type="button" class="cmd-palette__esc" id="cmd-palette-close" aria-label="Close command palette">ESC</button>
+      </div>
+      <ul class="cmd-palette__list" id="cmd-palette-list" role="listbox" aria-label="Available commands">
+      </ul>
+      <div class="cmd-palette__footer">
+        <span>↑↓ NAVIGATE</span>
+        <span>↵ EXECUTE</span>
+        <span>ESC CLOSE</span>
+      </div>
+    </div>
+  </div>
+
   <!-- ═══ FOOTER ═══ -->
   <footer class="footer">
     <div class="container">
@@ -283,18 +330,15 @@
 
   <!-- ═══ SCRIPTS ═══ -->
   <!-- Libraries via CDN -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
-  <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
-
-  <!-- Register GSAP Plugin -->
-  <script>gsap.registerPlugin(ScrollTrigger);</script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js"></script>
 
   <!-- App Scripts -->
-  <script src="script.js"></script>
-  <script src="js/three-scene.js"></script>
-  <script src="js/agents.js"></script>
-  <script src="js/main.js"></script>
+  <script defer src="script.js"></script>
+  <script defer src="js/three-scene.js"></script>
+  <script defer src="js/agents.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
