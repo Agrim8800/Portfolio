@@ -49,7 +49,7 @@ window.content = {
       imageSrcset: 'assets/command-centre-480.webp 480w, assets/command-centre-768.webp 768w, assets/command-centre-1200.webp 1200w, assets/command-centre.webp 1536w',
       imageWidth: 1536,
       imageHeight: 1024,
-      description: 'International Agentic AI Hackathon 2026 (Track 1) 1st Runner-Up. An autonomous 5-agent network intrusion defense platform achieving 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows — orchestrating threat detection, anomaly analysis, evidence fusion, and stateful adaptive defense.',
+      description: 'International Agentic AI Hackathon 2026 Overall 1st Runner-Up. An autonomous 5-agent network intrusion defense platform achieving 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows — orchestrating threat detection, anomaly analysis, evidence fusion, and stateful adaptive defense.',
       link: 'https://github.com/Agrim8800/cybersentinel',
       linkText: 'View Repository',
       tech: ['Python', 'LangChain', 'CatBoost', 'FastAPI', 'Causal Replay', 'Multi-Agent Mesh'],
@@ -79,7 +79,7 @@ window.content = {
           step: '04',
           label: 'Results',
           title: 'Benchmarked at Hackathon Scale',
-          body: 'Achieved 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows, earning 1st Runner-Up at the International Agentic AI Hackathon 2026 (Track 1) / JAI Jaypee Agentic AI Hackathon.',
+          body: 'Achieved 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows, earning 1st Runner-Up at the International Agentic AI Hackathon 2026 (JAI ? Jaypee Agentic AI Hackathon).',
           metric: '99.996% ACC · 0.99990 MACRO-F1 · 1ST RUNNER-UP',
         },
       ],
@@ -164,8 +164,8 @@ window.content = {
     {
       year: '2026',
       title: '1st Runner-Up — International Agentic AI Hackathon (JAI)',
-      description: 'Secured 1st Runner-Up honors in Track 1 at the International Agentic AI Hackathon 2026 (Jaypee Agentic AI Hackathon).',
-      badge: '1st Runner-Up · Track 1',
+      description: 'Secured 1st Runner-Up overall at the International Agentic AI Hackathon 2026 (Jaypee Agentic AI Hackathon).',
+      badge: '1st Runner-Up · Overall',
     },
     {
       year: '2026',

@@ -46,7 +46,7 @@ portfolio/
 
 ## Featured Systems
 
-- **CyberSentinel** ([Agrim8800/cybersentinel](https://github.com/Agrim8800/cybersentinel)) — Multi-agent intrusion detection & adaptive defense achieving 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows (International Agentic AI Hackathon 2026 Track 1 1st Runner-Up), paired with a simulated 5-agent canvas and event log.
+- **CyberSentinel** ([Agrim8800/cybersentinel](https://github.com/Agrim8800/cybersentinel)) — Multi-agent intrusion detection & adaptive defense achieving 99.996% accuracy and 0.99990 Macro-F1 across 114,185 validation flows (International Agentic AI Hackathon 2026 Overall 1st Runner-Up), paired with a simulated 5-agent canvas and event log.
 - **Glitch Reality** ([Agrim8800/glitch-reality](https://github.com/Agrim8800/glitch-reality)) — Red/Blue TypeScript/JavaScript code audit with checkable patches keeping CLAIMED (Red agent), PROPOSED (Blue agent), and CHECKED (Independent verifier) visibly separate, plus an interactive SQLite SQLi contract duel and collapsed Known Limits disclosure.
 
 ## Features
